@@ -1,7 +1,9 @@
 # Samsung washer WW90TA → Home Assistant (ESPHome, read-only)
 
 Reads the internal serial line of a **Samsung WW90TA046AE** washing machine (no SmartThings needed) with a D1 mini.
-Tap point: the service/**HASS** connector – pin 2 TEST_TXD (frames from the main board to the panel).
+Tap point: the **internal line between the control panel and the main board** (8-pin connector at the panel).
+**GND is taken from the service HASS connector** (pin 4). The HASS port itself stays silent during washing – it only
+answers a Samsung service tool – so the data comes from the panel line.
 
 > ☕ **Like it? Support the project:** [ko-fi.com/honza26255](https://ko-fi.com/honza26255) ☕ – thank you!
 
@@ -10,13 +12,30 @@ Washing state (washing / paused / ready / finished / off), program, remaining ti
 spin speed, rinse count, display text, error code (4C, 5C, dE, UE …), **door locked**, **door open (estimate)**, bus OK.
 _Entity names are in Czech in the YAML – rename them as you like._
 
-## Wiring (D1 mini + BSS138 level shifter)
+## Wiring (D1 mini + BSS138 level shifter, 5 V → 3.3 V)
 | From | To |
 |---|---|
-| HASS pin 2 TEST_TXD | level shifter HV1 → LV1 → **D7 (GPIO13)** |
-| HASS pin 4 GND | shifter GND + D1 mini G |
+| Panel ↔ main board connector, **pin 1 (violet)** – main board → panel, 32-byte frames `5A A5 8x …` (display, lock, program) | shifter HV2 → LV2 → **D5 (GPIO14)** |
+| Panel ↔ main board connector, **pin 2 (pink)** – panel → main board, 30-byte frames `5A A5 08 …` | shifter HV1 → LV1 → **D7 (GPIO13)** |
+| **HASS pin 4 GND (yellow)** | shifter GND + D1 mini G |
 | shifter HV / LV | D1 mini 5V / 3V3 |
-**Do not connect** HASS 5V, TEST_RXD or BOOT. Power the D1 mini from a USB charger.
+
+Both lines: **9600 8N1**, 5 V logic. The ESP only listens – nothing is ever sent to the washer.
+
+### HASS service connector pinout (WW90TA)
+| HASS pin | Wire | Signal | Use |
+|---|---|---|---|
+| 1 | sky blue | 5 V | **do not connect** |
+| 2 | brown | TEST_TXD | not used (silent) |
+| 3 | green | TEST_RXD | **never connect** |
+| 4 | yellow | **GND** | ✅ ground for the ESP |
+| 5 | white/red | BOOT | **never connect** (bootloader!) |
+
+![HASS connector – GND taken from pin 4](docs/hass-connector-gnd.jpg)
+*HASS service connector behind the top cover; the green-taped cable is my extension to the ESP (GND from the yellow wire).*
+
+Panel-connector wire colours are from my unit and were not verified with a multimeter – **measure first**
+(5 V idle on the data lines against GND). Power the D1 mini from a USB charger.
 
 ## Protocol
 * 9600 8N1, frames start with `5A A5`. Board→panel frame is 32 bytes (`5A A5 8C …` / `5A A5 80 …`).
@@ -56,5 +75,5 @@ MIT – see [LICENSE](LICENSE).
 
 ---
 ### 🇨🇿 Česky
-Odposlech pračky Samsung WW90TA přes servisní konektor HASS a D1 mini. Stav praní, program, zbývající čas,
+Odposlech pračky Samsung WW90TA (linka mezi panelem a hlavní deskou, GND ze servisního konektoru HASS) přes D1 mini. Stav praní, program, zbývající čas,
 teplota, otáčky, chybové kódy a zámek dvířek do HA. Jen poslouchá. Zásah na vlastní riziko.

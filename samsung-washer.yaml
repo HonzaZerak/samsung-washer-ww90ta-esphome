@@ -1,11 +1,10 @@
-# Pračka Samsung WW90TA046AE – POUZE ODPOSLECH (linka panel <-> hlavní deska; dříve port HASS)
-# Zapojení (D1 mini + převodník úrovní LaskaKit BSS138):
-#   převodník HV  -> D1 mini 5V
-#   převodník LV  -> D1 mini 3V3
-#   převodník GND -> D1 mini G  +  HASS pin 4 GND (žlutá)
-#   HASS pin 2 TEST_TXD (hnědá) -> převodník HV1 ; převodník LV1 -> D1 mini D7 (GPIO13)
-# NEPŘIPOJOVAT: HASS 5V, TEST_RXD, BOOT !  D1 mini D8 (GPIO15) nechat volný.
-# Program nic neposílá do pračky (jen přijímá). D1 mini napájet z USB nabíječky.
+# Samsung WW90TA046AE – READ-ONLY sniffer of the panel <-> main board line (9600 8N1, 5 V)
+# Wiring (D1 mini + BSS138 level shifter):
+#   shifter HV -> D1 mini 5V ; shifter LV -> D1 mini 3V3
+#   shifter GND -> D1 mini G  +  HASS service connector pin 4 GND (yellow)
+#   panel connector pin 1 (violet, main board -> panel, 32 B frames 5A A5 8x) -> HV2 ; LV2 -> D5 (GPIO14)
+#   panel connector pin 2 (pink,   panel -> main board, 30 B frames 5A A5 08) -> HV1 ; LV1 -> D7 (GPIO13)
+# NEVER connect HASS 5V, TEST_RXD or BOOT. D8 (GPIO15) stays free. The ESP never transmits.
 
 esphome:
   name: samsung-washer
