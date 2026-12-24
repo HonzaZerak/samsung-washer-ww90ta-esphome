@@ -53,6 +53,16 @@ Panel-connector wire colours are from my unit and were not verified with a multi
 * byte 18/20 = program LED (blinking = running) · byte 23 = beep code (`0B` = door closed; 07, 13–18 = keys)
 * Door **opening** is not sent on the line – only the close beep, so "door open" is an estimate (unlocked after a cycle → open; close beep → closed).
 
+## Code
+The complete ESPHome firmware is in **[`samsung-washer.yaml`](samsung-washer.yaml)**.
+
+1. In the ESPHome Device Builder (Home Assistant add-on) create a new device and replace its YAML with the content of `samsung-washer.yaml`
+   (or copy the file into your `esphome/` folder).
+2. Add these keys to your ESPHome `secrets.yaml`: `wifi_ssid`, `wifi_password`, `api_encryption_key`, `ap_password`
+   (only the ones the YAML uses – look for `!secret`).
+3. Adjust the pins / sensor addresses marked in the comments, then **Install** (first time over USB, later over Wi-Fi).
+4. Home Assistant discovers the device automatically (ESPHome integration).
+
 ## ⚠️ Safety & disclaimer
 
 * Mains-powered appliance – **unplug it / switch off the breaker** before opening it. Boards may not be isolated from mains.
