@@ -62,6 +62,41 @@ The complete ESPHome firmware is in **[`samsung-washer.yaml`](samsung-washer.yam
 3. Adjust the pins / sensor addresses marked in the comments, then **Install** (first time over USB, later over Wi-Fi).
 4. Home Assistant discovers the device automatically (ESPHome integration).
 
+## Home Assistant examples
+Notify when the wash is finished (replace `notify.mobile_app_your_phone`):
+```yaml
+automation:
+  - alias: "Washer finished"
+    triggers:
+      - trigger: state
+        entity_id: sensor.samsung_washer_wash_state
+        to: "Finished"
+    actions:
+      - action: notify.mobile_app_your_phone
+        data:
+          title: "Washer"
+          message: "Washing is finished – {{ states('sensor.samsung_washer_program') }}"
+```
+Dashboard card:
+```yaml
+type: entities
+title: Washer
+entities:
+  - sensor.samsung_washer_wash_state
+  - sensor.samsung_washer_program
+  - sensor.samsung_washer_remaining
+  - sensor.samsung_washer_progress
+  - sensor.samsung_washer_wash_temperature
+  - sensor.samsung_washer_spin_speed
+  - binary_sensor.samsung_washer_door_locked
+  - sensor.samsung_washer_error
+```
+
+## Troubleshooting
+* **No data / "Panel line OK" off** – swap the two data jumpers (D5 ↔ D7) and check that GND is connected to HASS pin 4.
+* **Garbage in "Last data (hex)"** – try another "Line mode" (select entity); the WW90TA uses 9600 8N1.
+* **Wrong program names** – other WW90… models may code programs differently; open an issue with the raw data.
+
 ## ⚠️ Safety & disclaimer
 
 * Mains-powered appliance – **unplug it / switch off the breaker** before opening it. Boards may not be isolated from mains.
