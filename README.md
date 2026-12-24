@@ -13,6 +13,12 @@ spin speed, rinse count, display text, error code (4C, 5C, dE, UE …), **door l
 _Entity names are in Czech in the YAML – rename them as you like._
 
 ## Wiring (D1 mini + BSS138 level shifter, 5 V → 3.3 V)
+![wiring](docs/wiring.png)
+
+![Where to connect – overview](docs/data-tap-overview.jpg)
+*Overview with the top cover removed: the D1 mini and the level shifter on the counterweight, the two **data** jumpers
+back-probed into the panel ↔ main board connector (bottom right). GND comes from the HASS service connector (photo below).*
+
 | From | To |
 |---|---|
 | Panel ↔ main board connector, **pin 1 (violet)** – main board → panel, 32-byte frames `5A A5 8x …` (display, lock, program) | shifter HV2 → LV2 → **D5 (GPIO14)** |

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="880" font-family="DejaVu Sans, Arial" font-size="20">
+<rect width="1400" height="880" fill="#fff"/>
+<text x="700" y="44" text-anchor="middle" font-size="30" font-weight="bold">Samsung WW90TA washer → D1 mini (read-only sniffer)</text>
+<text x="700" y="76" text-anchor="middle" font-size="18" fill="#555">DATA from the panel ↔ main board line (5 V) through a BSS138 level shifter · GND from the HASS service connector</text>
+
+<!-- panel connector -->
+<rect x="40" y="110" width="330" height="300" rx="14" fill="#f3f4f6" stroke="#333" stroke-width="3"/>
+<text x="205" y="145" text-anchor="middle" font-size="22" font-weight="bold">PANEL ↔ MAIN BOARD</text>
+<text x="205" y="170" text-anchor="middle" font-size="15" fill="#555">8-pin connector at the control panel</text>
+<rect x="60" y="205" width="36" height="32" fill="#8e44ad" stroke="#333"/><text x="78" y="228" text-anchor="middle" fill="#fff" font-weight="bold">1</text><text x="108" y="228">violet – board → panel</text>
+<rect x="60" y="285" width="36" height="32" fill="#f78fb3" stroke="#333"/><text x="78" y="308" text-anchor="middle" font-weight="bold">2</text><text x="108" y="308">pink – panel → board</text>
+<text x="60" y="370" font-size="15" fill="#555">pins 3–8: do not connect</text>
+<text x="60" y="392" font-size="15" fill="#555">9600 8N1, 5 V idle</text>
+
+<!-- HASS -->
+<rect x="40" y="470" width="330" height="330" rx="14" fill="#f3f4f6" stroke="#333" stroke-width="3"/>
+<text x="205" y="505" text-anchor="middle" font-size="22" font-weight="bold">HASS service port</text>
+<g font-size="18">
+<rect x="60" y="530" width="36" height="30" fill="#87ceeb" stroke="#333"/><text x="78" y="552" text-anchor="middle" font-weight="bold">1</text><text x="108" y="552" fill="#c00">5 V – do not connect</text>
+<rect x="60" y="580" width="36" height="30" fill="#8b5a2b" stroke="#333"/><text x="78" y="602" text-anchor="middle" font-weight="bold" fill="#fff">2</text><text x="108" y="602" fill="#777">TEST_TXD – not used</text>
+<rect x="60" y="630" width="36" height="30" fill="#2e9e4f" stroke="#333"/><text x="78" y="652" text-anchor="middle" font-weight="bold" fill="#fff">3</text><text x="108" y="652" fill="#c00">TEST_RXD – NEVER</text>
+<rect x="60" y="680" width="36" height="30" fill="#f4d03f" stroke="#333"/><text x="78" y="702" text-anchor="middle" font-weight="bold">4</text><text x="108" y="702" font-weight="bold">GND ✔</text>
+<rect x="60" y="730" width="36" height="30" fill="#fff" stroke="#c0392b" stroke-width="5"/><text x="78" y="752" text-anchor="middle" font-weight="bold">5</text><text x="108" y="752" fill="#c00">BOOT – NEVER</text>
+</g>
+
+<!-- shifter -->
+<rect x="560" y="150" width="260" height="460" rx="12" fill="#1f4fbf" stroke="#123" stroke-width="3"/>
+<text x="690" y="185" text-anchor="middle" fill="#fff" font-size="22" font-weight="bold">Level shifter</text>
+<text x="690" y="208" text-anchor="middle" fill="#cfe" font-size="15">BSS138 (4-ch)</text>
+<g font-weight="bold" font-size="18">
+<rect x="560" y="210" width="70" height="30" fill="#ffd23f"/><text x="595" y="232" text-anchor="middle">HV2</text>
+<rect x="750" y="210" width="70" height="30" fill="#ffd23f"/><text x="785" y="232" text-anchor="middle">LV2</text>
+<rect x="560" y="290" width="70" height="30" fill="#ffd23f"/><text x="595" y="312" text-anchor="middle">HV1</text>
+<rect x="750" y="290" width="70" height="30" fill="#ffd23f"/><text x="785" y="312" text-anchor="middle">LV1</text>
+<rect x="560" y="440" width="70" height="30" fill="#ffd23f"/><text x="595" y="462" text-anchor="middle">HV</text>
+<rect x="750" y="440" width="70" height="30" fill="#ffd23f"/><text x="785" y="462" text-anchor="middle">LV</text>
+<rect x="560" y="540" width="70" height="30" fill="#ffd23f"/><text x="595" y="562" text-anchor="middle">GND</text>
+<rect x="750" y="540" width="70" height="30" fill="#ffd23f"/><text x="785" y="562" text-anchor="middle">GND</text>
+</g>
+
+<!-- D1 mini -->
+<rect x="1030" y="150" width="300" height="520" rx="14" fill="#1b2838" stroke="#000" stroke-width="3"/>
+<text x="1180" y="190" text-anchor="middle" fill="#fff" font-size="26" font-weight="bold">D1 mini</text>
+<g font-weight="bold" font-size="20">
+<rect x="1030" y="210" width="70" height="30" fill="#ffd23f"/><text x="1065" y="232" text-anchor="middle">D5</text><text x="1112" y="232" fill="#fff" font-weight="normal" font-size="16">GPIO14 – board→panel</text>
+<rect x="1030" y="290" width="70" height="30" fill="#ffd23f"/><text x="1065" y="312" text-anchor="middle">D7</text><text x="1112" y="312" fill="#fff" font-weight="normal" font-size="16">GPIO13 – panel→board</text>
+<rect x="1030" y="390" width="70" height="30" fill="#ffd23f"/><text x="1065" y="412" text-anchor="middle">5V</text>
+<rect x="1030" y="440" width="70" height="30" fill="#ffd23f"/><text x="1065" y="462" text-anchor="middle">3V3</text>
+<rect x="1030" y="540" width="70" height="30" fill="#ffd23f"/><text x="1065" y="562" text-anchor="middle">G</text>
+</g>
+<rect x="1150" y="670" width="60" height="40" rx="6" fill="#bbb" stroke="#333"/><text x="1180" y="696" text-anchor="middle" font-size="15">USB</text>
+<line x1="1180" y1="710" x2="1180" y2="760" stroke="#555" stroke-width="6"/><text x="1180" y="790" text-anchor="middle" font-size="17">powered from a USB charger</text>
+
+<!-- wires -->
+<g fill="none" stroke-width="5">
+<path d="M370 225 H560" stroke="#8e44ad"/>
+<path d="M370 301 H560" stroke="#f78fb3"/>
+<path d="M820 225 H1030" stroke="#8e44ad" stroke-dasharray="10 6"/>
+<path d="M820 305 H1030" stroke="#f78fb3" stroke-dasharray="10 6"/>
+<path d="M560 455 H520 V128 H960 V405 H1030" stroke="#d00"/>
+<path d="M820 455 H1030" stroke="#e67e22"/>
+<path d="M370 695 H470 V555 H560" stroke="#222"/>
+<path d="M820 555 H1030" stroke="#222"/>
+</g>
+<circle cx="470" cy="555" r="7" fill="#222"/>
+<text x="900" y="120" font-size="15" fill="#d00">5 V</text>
+<text x="900" y="448" font-size="15" fill="#e67e22">3.3 V</text>
+<text x="400" y="688" font-size="15">GND</text>
+
+<rect x="495" y="680" width="545" height="160" rx="12" fill="#fff7e0" stroke="#e0a800" stroke-width="2"/>
+<text x="515" y="712" font-size="18" font-weight="bold">Notes</text>
+<text x="515" y="740" font-size="16">• The ESP only listens – nothing is ever sent to the washer.</text>
+<text x="515" y="766" font-size="16">• Tap the data pins without cutting (back-probe the connector).</text>
+<text x="515" y="792" font-size="16">• Measure first: data lines ≈ 5 V idle against HASS pin 4.</text>
+<text x="515" y="818" font-size="16">• HASS 5 V, TEST_RXD and BOOT: never connect.</text>
+</svg>
