@@ -10,10 +10,9 @@ answers a Samsung service tool – so the data comes from the panel line.
 ## Entities
 Washing state (washing / paused / ready / finished / off), program, remaining time, progress %, temperature,
 spin speed, rinse count, display text, error code (4C, 5C, dE, UE …), **door locked**, **door open (estimate)**, bus OK.
-_Entity names are in Czech in the YAML – rename them as you like._
 
 ![Entities in Home Assistant](docs/ha-entities.png)
-*What you get in Home Assistant – real entities from my installation (entity names in Czech).*
+*What you get in Home Assistant – real entities and values from my installation.*
 
 ## Wiring (D1 mini + BSS138 level shifter, 5 V → 3.3 V)
 ![wiring](docs/wiring.png)
@@ -89,8 +88,3 @@ The complete ESPHome firmware is in **[`samsung-washer.yaml`](samsung-washer.yam
 ## License
 
 MIT – see [LICENSE](LICENSE).
-
----
-### 🇨🇿 Česky
-Odposlech pračky Samsung WW90TA (linka mezi panelem a hlavní deskou, GND ze servisního konektoru HASS) přes D1 mini. Stav praní, program, zbývající čas,
-teplota, otáčky, chybové kódy a zámek dvířek do HA. Jen poslouchá. Zásah na vlastní riziko.

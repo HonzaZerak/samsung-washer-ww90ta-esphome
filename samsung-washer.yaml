@@ -14,7 +14,7 @@ esp8266:
   board: d1_mini
 
 logger:
-  baud_rate: 0          # sériová linka patří odposlechu, logy jen přes Wi-Fi
+  baud_rate: 0          # hardware UART is used for sniffing, logs over Wi-Fi only
   level: DEBUG
 
 wifi:
@@ -66,8 +66,8 @@ globals:
 
 uart:
   - id: uart_pracka
-    rx_pin: GPIO13        # D7 – data z pračky (přes převodník)
-    tx_pin: GPIO15        # D8 – NEZAPOJENO, program nic neposílá
+    rx_pin: GPIO13        # D7 – data from the washer (via the level shifter)
+    tx_pin: GPIO15        # D8 – NOT CONNECTED, nothing is ever sent
     baud_rate: 9600
     stop_bits: 1
     parity: NONE
@@ -89,7 +89,7 @@ uart:
 
 
   - id: uart_pracka2
-    rx_pin: GPIO14        # D5 – druhý směr (přes převodník BSDA)
+    rx_pin: GPIO14        # D5 – the other direction (via the level shifter)
     baud_rate: 9600
     rx_buffer_size: 512
     debug:
@@ -114,7 +114,7 @@ script:
       f: std::vector<uint8_t>
     then:
       - lambda: |-
-          // 7segment: a=bit6 b=5 c=4 g=3 f=2 e=1 d=0, bit7 = dvojtecka
+          // 7-segment: a=bit6 b=5 c=4 g=3 f=2 e=1 d=0, bit7 = colon
           auto dig = [](uint8_t v) -> int {
             switch (v & 0x7F) {
               case 0x77: return 0; case 0x30: return 1; case 0x6B: return 2; case 0x79: return 3;
@@ -123,9 +123,9 @@ script:
           };
           id(posledni_ramec_ms) = millis();
           uint32_t now = millis();
-          // blikani (bezi program): meni se bajt 18/20 nebo dvojtecka (bit7 bajtu 4) nebo bit7 bajtu 2
+          // blinking (program running): byte 18/20, the colon (bit7 of byte 4) or bit7 of byte 2 changes
           uint32_t blik = ((uint32_t)f[18] << 16) | ((uint32_t)f[20] << 8) | (f[4] & 0x80) | ((f[2] & 0x80) >> 1);
-          // blikani = aspon 3 zmeny behem 3 s (jednorazova zmena pri vypnuti/otoceni kolecka se nepocita)
+          // blinking = at least 3 changes within 3 s (a single change when switching off / turning the knob does not count)
           static bool prvni = true;
           static uint32_t zmeny[4] = {0, 0, 0, 0};
           static uint8_t zi = 0;
@@ -137,7 +137,7 @@ script:
           bool vypnuto = true;
           for (int i = 4; i <= 20; i++) if (f[i] != 0) { vypnuto = false; break; }
           int h = dig(f[4]), m1 = dig(f[6]), m2 = dig(f[8]);
-          // znak ze 7segmentu vcetne pismen (chybove kody Samsung: 4C, 5C, dE, UE, LE, HE, tE, 3E…)
+          // character from the 7-segment incl. letters (Samsung error codes: 4C, 5C, dE, UE, LE, HE, tE, 3E…)
           auto zn = [&](uint8_t v) -> char {
             int dd = dig(v); if (dd >= 0) return '0' + dd; if (dd == -1) return ' ';
             switch (v & 0x7F) {
@@ -157,31 +157,31 @@ script:
           {
             std::string kod = "";
             if (!vypnuto && pismeno) { for (char c : std::string(disp)) if (c != ' ' && c != ':') kod += c; }
-            if (kod == "End" || kod == "CL" || kod == "---") kod = "";   // konec programu / detska pojistka – neni chyba
-            std::string txt = "Žádná";
+            if (kod == "End" || kod == "CL" || kod == "---") kod = "";   // end of program / child lock – not an error
+            std::string txt = "None";
             if (!kod.empty()) {
               std::string popis;
-              if (kod == "4C" || kod == "4E") popis = "přívod vody";
-              else if (kod == "5C" || kod == "5E") popis = "odčerpání vody";
-              else if (kod == "dC" || kod == "dE" || kod == "dE1" || kod == "dE2") popis = "dvířka";
-              else if (kod == "UE" || kod == "Ub" || kod == "UC") popis = "nevyvážené prádlo / napětí";
-              else if (kod == "LE" || kod == "LC" || kod == "LE1" || kod == "LC1") popis = "únik vody";
-              else if (kod == "HE" || kod == "HC" || kod == "HE1" || kod == "HE2") popis = "topení";
-              else if (kod == "tE" || kod == "tC" || kod == "tE1" || kod == "tE2" || kod == "tE3") popis = "teplotní čidlo";
+              if (kod == "4C" || kod == "4E") popis = "water supply";
+              else if (kod == "5C" || kod == "5E") popis = "draining";
+              else if (kod == "dC" || kod == "dE" || kod == "dE1" || kod == "dE2") popis = "door";
+              else if (kod == "UE" || kod == "Ub" || kod == "UC") popis = "unbalanced load / voltage";
+              else if (kod == "LE" || kod == "LC" || kod == "LE1" || kod == "LC1") popis = "water leak";
+              else if (kod == "HE" || kod == "HC" || kod == "HE1" || kod == "HE2") popis = "heater";
+              else if (kod == "tE" || kod == "tC" || kod == "tE1" || kod == "tE2" || kod == "tE3") popis = "temperature sensor";
               else if (kod == "3E" || kod == "3C" || kod == "3E1" || kod == "3E2" || kod == "3E3" || kod == "3E4") popis = "motor";
-              else if (kod == "1E" || kod == "1C" || kod == "PE") popis = "čidlo hladiny";
-              else if (kod == "AE" || kod == "AC" || kod == "bE" || kod == "bE1" || kod == "bE2") popis = "komunikace / tlačítka";
-              else if (kod == "Sd" || kod == "Sud" || kod == "5d" || kod == "5ud") popis = "pěna (moc pracího prostředku)";
+              else if (kod == "1E" || kod == "1C" || kod == "PE") popis = "water level sensor";
+              else if (kod == "AE" || kod == "AC" || kod == "bE" || kod == "bE1" || kod == "bE2") popis = "communication / buttons";
+              else if (kod == "Sd" || kod == "Sud" || kod == "5d" || kod == "5ud") popis = "foam (too much detergent)";
               txt = popis.empty() ? kod : (kod + " – " + popis);
             }
             if (txt != id(chyba).state) id(chyba).publish_state(txt);
           }
           int minut = -1;
-          bool platne = (h >= -1 && m1 >= -1 && m2 >= 0);   // -2 = neznamy znak (animace pri vazeni apod.)
+          bool platne = (h >= -1 && m1 >= -1 && m2 >= 0);   // -2 = unknown character (animation while weighing etc.)
           if (platne) minut = (h > 0 ? h * 60 : 0) + (m1 > 0 ? m1 * 10 : 0) + m2;
           if (vypnuto) minut = 0;
           if (minut >= 0 && id(zbyva).state != minut) id(zbyva).publish_state(minut);
-          // program (pri blikani drzet posledni zname)
+          // program (keep the last known one while blinking)
           std::string prog = "";
           uint8_t a = f[18], b = f[20];
           if (a == 0x20) prog = "Eco 40-60"; else if (a == 0x08) prog = "Cotton";
@@ -194,29 +194,29 @@ script:
           if (!prog.empty()) id(posledni_program) = prog;
           if (vypnuto) id(posledni_program) = "-";
           if (id(posledni_program) != id(program).state) id(program).publish_state(id(posledni_program));
-          // stav
+          // state
           std::string stav;
-          // Pere = zamcena dvirka (blikani kontrolek se neduveruje – meni se i pri otaceni kolecka)
-          if (vypnuto) { stav = "Vypnuto"; id(bezelo) = false; id(doprano) = false; }
-          else if (zamek) { stav = "Pere"; if (!id(bezelo)) id(celkem_min) = 0; id(bezelo) = true; id(doprano) = false; }
-          else if ((id(bezelo) || id(doprano)) && minut == 0) { stav = "Dopráno"; id(doprano) = true; id(bezelo) = false; }
-          else if (id(bezelo)) stav = "Pauza";
-          else { stav = "Připraveno"; id(doprano) = false; }
+          // Washing = door locked (LED blinking is not trusted – it also changes when turning the knob)
+          if (vypnuto) { stav = "Off"; id(bezelo) = false; id(doprano) = false; }
+          else if (zamek) { stav = "Washing"; if (!id(bezelo)) id(celkem_min) = 0; id(bezelo) = true; id(doprano) = false; }
+          else if ((id(bezelo) || id(doprano)) && minut == 0) { stav = "Finished"; id(doprano) = true; id(bezelo) = false; }
+          else if (id(bezelo)) stav = "Paused";
+          else { stav = "Ready"; id(doprano) = false; }
           if (stav != id(stav_prani).state) id(stav_prani).publish_state(stav);
-          // procenta = uplynuly cas praní / (uplynuly + zbyvajici) – odolne vuci prepocitani casu pračkou
+          // percent = elapsed washing time / (elapsed + remaining) – robust against the washer recalculating the time
           static uint32_t posl_ms = 0;
           uint32_t dt = posl_ms ? (now - posl_ms) : 0; posl_ms = now;
           int proc = -1;
-          if (stav == "Pere" && dt < 5000) id(celkem_min) += dt;
-          if (stav == "Pere" || stav == "Pauza") {
+          if (stav == "Washing" && dt < 5000) id(celkem_min) += dt;
+          if (stav == "Washing" || stav == "Paused") {
             float ub = id(celkem_min) / 60000.0f;
             if (minut >= 0 && (ub + minut) > 0) proc = (int) floorf(100.0f * ub / (ub + minut));
             if (proc > 99) proc = 99;
-          } else if (stav == "Dopráno") { proc = 100; }
+          } else if (stav == "Finished") { proc = 100; }
           else { id(celkem_min) = 0; proc = 0; }
           if (proc >= 0 && (!id(hotovo_proc).has_state() || id(hotovo_proc).state != proc)) id(hotovo_proc).publish_state(proc);
-          // 23.12.2026: dvířka otevřena (odhad) – otevření pračka po lince NEPOSÍLÁ;
-          //   odemčení po zamčení => asi otevřena; pípnutí 0x0B (bajt 23) = zavření dvířek; zamčeno => zavřena
+          // door open (estimate) – the washer does NOT send door opening on the line;
+          //   unlock after lock => probably open; beep 0x0B (byte 23) = door closed; locked => closed
           {
             static bool byl_zamek = false;
             if (byl_zamek && !zamek) id(dvirka_otevrena).publish_state(true);
@@ -226,16 +226,16 @@ script:
           }
           if (!id(dvirka_zamcena).has_state() || id(dvirka_zamcena).state != zamek) id(dvirka_zamcena).publish_state(zamek);
           if (vypnuto) return;
-          // otacky
+          // spin speed
           int ot = -1; switch (f[12]) { case 0x01: ot = 1400; break; case 0x02: ot = 1200; break; case 0x04: ot = 800; break; case 0x08: ot = 400; break; case 0x00: ot = 0; break; }
           if (ot >= 0 && id(otacky).state != ot) id(otacky).publish_state(ot);
-          // machani
+          // rinses
           int ma = -1; switch (f[14]) { case 0x01: ma = 5; break; case 0x02: ma = 4; break; case 0x04: ma = 3; break; case 0x08: ma = 2; break; case 0x10: ma = 1; break; case 0x00: ma = 0; break; }
           if (ma >= 0 && id(machani).state != ma) id(machani).publish_state(ma);
-          // teplota
+          // temperature
           int te = -1; switch (f[16]) { case 0x01: te = 90; break; case 0x02: te = 60; break; case 0x04: te = 40; break; case 0x08: te = 30; break; case 0x10: te = 20; break; case 0x00: te = 0; break; }
           if (te >= 0 && id(teplota).state != te) id(teplota).publish_state(te);
-          // syrove "ostatni" bajty pro dalsi lusteni (vse krome casu a voleb)
+          // raw "other" bytes for further decoding (everything except time and options)
           char r[96]; snprintf(r, sizeof(r), "b2=%02X b10=%02X b22=%02X b24=%02X b26=%02X b28=%02X b29=%02X | %02X %02X %02X %02X %02X %02X",
             f[2], f[10], f[22], f[24], f[26], f[28], f[29], f[3], f[5], f[7], f[9], f[11], f[13]);
           std::string rs(r);
@@ -243,7 +243,7 @@ script:
 
 select:
   - platform: template
-    name: "Režim linky"
+    name: "Line mode"
     id: rezim_linky
     optimistic: true
     restore_value: true
@@ -273,24 +273,24 @@ select:
           id(uart_pracka2).set_stop_bits(stop);
           id(uart_pracka2).set_parity(par);
           id(uart_pracka2).load_settings(false);
-          ESP_LOGI("odposlech", "Rezim linky: %s", x.c_str());
+          ESP_LOGI("sniffer", "Line mode: %s", x.c_str());
 
 text_sensor:
   - platform: template
-    name: "Poslední data (hex)"
+    name: "Last data (hex)"
     id: posledni_data
     update_interval: never
   - platform: template
-    name: "Poslední data 2 (hex)"
+    name: "Last data 2 (hex)"
     id: posledni_data2
     update_interval: never
   - platform: template
-    name: "Stav praní"
+    name: "Wash state"
     id: stav_prani
     icon: mdi:washing-machine
     update_interval: never
   - platform: template
-    name: "Chyba"
+    name: "Error"
     id: chyba
     icon: mdi:alert-octagon
     update_interval: never
@@ -300,19 +300,19 @@ text_sensor:
     icon: mdi:washing-machine
     update_interval: never
   - platform: template
-    name: "Displej"
+    name: "Display"
     id: displej
     icon: mdi:timer-outline
     update_interval: never
   - platform: template
-    name: "Stav (surová data)"
+    name: "State (raw data)"
     id: stav_raw
     entity_category: diagnostic
     update_interval: never
 
 sensor:
   - platform: template
-    name: "Bajtů za minutu"
+    name: "Bytes per minute"
     update_interval: 60s
     accuracy_decimals: 0
     lambda: |-
@@ -320,49 +320,49 @@ sensor:
       id(bajtu_minule) = id(bajtu_celkem);
       return d;
   - platform: template
-    name: "Rámce 0x32…0x34"
+    name: "Frames 0x32…0x34"
     update_interval: 60s
     accuracy_decimals: 0
     lambda: "return id(ramcu_32_34);"
   - platform: template
-    name: "Zbývá"
+    name: "Remaining"
     id: zbyva
     unit_of_measurement: min
     icon: mdi:timer-sand
     accuracy_decimals: 0
     update_interval: never
   - platform: template
-    name: "Hotovo"
+    name: "Progress"
     id: hotovo_proc
     unit_of_measurement: "%"
     icon: mdi:progress-clock
     accuracy_decimals: 0
     update_interval: never
   - platform: template
-    name: "Teplota praní"
+    name: "Wash temperature"
     id: teplota
     unit_of_measurement: "°C"
     icon: mdi:thermometer-water
     accuracy_decimals: 0
     update_interval: never
   - platform: template
-    name: "Otáčky"
+    name: "Spin speed"
     id: otacky
-    unit_of_measurement: ot/min
+    unit_of_measurement: rpm
     icon: mdi:rotate-right
     accuracy_decimals: 0
     update_interval: never
   - platform: template
-    name: "Máchání"
+    name: "Rinses"
     id: machani
     icon: mdi:water-sync
     accuracy_decimals: 0
     update_interval: never
   - platform: wifi_signal
-    name: "WiFi signál"
+    name: "WiFi signal"
     update_interval: 120s
 
-# Vestavěná modrá LED na D1 mini (GPIO2 / D4, svítí při LOW) – test
+# Built-in blue LED of the D1 mini (GPIO2 / D4, on when LOW) – test
 output:
   - platform: gpio
     id: led_vestavena
@@ -376,7 +376,7 @@ light:
     output: led_vestavena
     effects:
       - strobe:
-          name: "Blikání"
+          name: "Blink"
           colors:
             - state: true
               duration: 300ms
@@ -387,13 +387,13 @@ interval:
   - interval: 2s
     then:
       - lambda: |-
-          // panel nevysila (pracka uplne vypnuta) -> Vypnuto
+          // panel not transmitting (washer fully off) -> Off
           if ((millis() - id(posledni_ramec_ms)) > 6000) {
             id(bezelo) = false; id(doprano) = false; id(posledni_program) = "-";
-            if (id(stav_prani).state != "Vypnuto") id(stav_prani).publish_state("Vypnuto");
+            if (id(stav_prani).state != "Off") id(stav_prani).publish_state("Off");
             if (id(program).state != "-") id(program).publish_state("-");
             if (id(displej).state != "") id(displej).publish_state("");
-            if (id(chyba).state != "Žádná") id(chyba).publish_state("Žádná");
+            if (id(chyba).state != "None") id(chyba).publish_state("None");
             if (id(zbyva).state != 0) id(zbyva).publish_state(0);
             id(celkem_min) = 0;
             if (!id(hotovo_proc).has_state() || id(hotovo_proc).state != 0) id(hotovo_proc).publish_state(0);
@@ -402,15 +402,15 @@ interval:
 
 binary_sensor:
   - platform: template
-    name: "Dvířka zamčena"
+    name: "Door locked"
     id: dvirka_zamcena
     icon: mdi:lock
   - platform: template
-    name: "Dvířka otevřena (odhad)"
+    name: "Door open (estimate)"
     id: dvirka_otevrena
     device_class: door
   - platform: template
-    name: "Linka panel OK"
+    name: "Panel line OK"
     entity_category: diagnostic
     device_class: connectivity
     lambda: "return (millis() - id(posledni_ramec_ms)) < 5000;"
