@@ -16,7 +16,7 @@ _Entity names are in Czech in the YAML – rename them as you like._
 ![wiring](docs/wiring.png)
 
 ![Where to connect – overview](docs/data-tap-overview.jpg)
-*Overview with the top cover removed: the D1 mini and the level shifter on the counterweight, the two **data** jumpers
+*Overview with the top cover removed: the D1 mini and the level shifter on the counterweight, the two **data** jumpers (pin 1 violet → yellow/red wire → D5, pin 2 pink → blue/black wire → D7)
 back-probed into the panel ↔ main board connector (bottom right). GND comes from the HASS service connector (photo below).*
 
 | From | To |
