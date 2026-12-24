@@ -12,6 +12,9 @@ Washing state (washing / paused / ready / finished / off), program, remaining ti
 spin speed, rinse count, display text, error code (4C, 5C, dE, UE …), **door locked**, **door open (estimate)**, bus OK.
 _Entity names are in Czech in the YAML – rename them as you like._
 
+![Entities in Home Assistant](docs/ha-entities.png)
+*What you get in Home Assistant – real entities from my installation (entity names in Czech).*
+
 ## Wiring (D1 mini + BSS138 level shifter, 5 V → 3.3 V)
 ![wiring](docs/wiring.png)
 
@@ -69,7 +72,7 @@ Panel-connector wire colours are from my unit and were not verified with a multi
 * [wattrouter-eco-usb-reader](https://github.com/HonzaZerak/wattrouter-eco-usb-reader) – WATTrouter ECO – USB read-only reader
 * [well-level-modbus-esphome](https://github.com/HonzaZerak/well-level-modbus-esphome) – Well water level & volume (RS485 Modbus)
 * [robot-vacuum-door-servo-esphome](https://github.com/HonzaZerak/robot-vacuum-door-servo-esphome) – Servo door for a robot vacuum house
-* [electricity-water-meter-esphome](https://github.com/HonzaZerak/electricity-water-meter-esphome) – Smart electricity meter (DLMS RS485) + water meter
+* [electricity-meter-dlms-esphome](https://github.com/HonzaZerak/electricity-meter-dlms-esphome) – Smart electricity meter EG.D (DLMS RS485, RJ-12)
 
 ## Author
 
